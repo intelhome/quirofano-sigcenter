@@ -1,0 +1,25 @@
+services:
+  realtime:
+    container_name: sigcenter-realtime
+    build:
+      context: .
+    image: sigcenter-realtime:latest
+    env_file: .env
+    environment:
+      NODE_ENV: production
+      HOST: 0.0.0.0
+      PORT: 8090
+    ports:
+      # Por defecto solo el propio servidor (Apache) puede llegar al puerto
+      - "${BIND_IP:-127.0.0.1}:${PORT:-8090}:8090"
+    restart: always
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:8090/salud"]
+      interval: 30s
+      timeout: 3s
+      retries: 3
+    logging:
+      driver: json-file
+      options:
+        max-size: "20m"
+        max-file: "5"
